@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chomsky Hierarchy — Visualization Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<!-- ================================================================
+     NAVIGATION
+     ================================================================ -->
+<nav class="nav">
+  <div class="nav-logo">⊢ Chomsky.viz <span>— Formal Language Hierarchy</span></div>
+  <div class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" onclick="showPage('hierarchy',this)"><span class="tab-dot"></span>Hierarchy</button>
+    <button class="nav-tab" onclick="showPage('sandbox',this)"><span class="tab-dot"></span>Grammar Sandbox</button>
+
+    <button class="nav-tab" onclick="showPage('compare',this)"><span class="tab-dot"></span>Compare</button>
+    <button class="nav-tab" onclick="showPage('quiz',this)"><span class="tab-dot"></span>Quiz</button>
+    <button class="nav-tab" onclick="showPage('identify',this)"><span class="tab-dot"></span>Identify</button>
+  </div>
+  <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Switch theme">
+    <span class="tt-icon tt-sun" aria-hidden="true">☀</span>
+    <span class="tt-icon tt-moon" aria-hidden="true">☽</span>
+    <span class="tt-label" id="ttLabel">Light</span>
+  </button>
+</nav>
+
+<!-- ================================================================
+     PAGE 1: HIERARCHY
+     ================================================================ -->
+<div id="page-hierarchy" class="page active">
+
+  <!-- ===== LAMP HERO ===== -->
+  <div class="lamp-hero" id="lampHero">
+    <div class="lamp-beams">
+      <!-- left beam -->
+      <div class="lamp-beam lamp-beam-left"></div>
+      <!-- right beam -->
+      <div class="lamp-beam lamp-beam-right"></div>
+      <!-- horizontal glowline -->
+      <div class="lamp-glowline"></div>
+      <!-- radial glow blob -->
+      <div class="lamp-blob"></div>
+      <!-- floor fade -->
+      <div class="lamp-floor"></div>
+    </div>
+    <div class="lamp-content">
+      <div class="lamp-eyebrow">Formal Language Theory · 1956</div>
+      <h1 class="lamp-title">The Chomsky<br>Hierarchy</h1>
+      <p class="lamp-desc">Four nested classes of formal languages, each recognized by a progressively more powerful abstract machine — from finite automata to unrestricted Turing machines.</p>
+      <div class="lamp-badges">
+        <span class="lamp-badge lb-0">TYPE-0 · RE</span>
+        <span class="lamp-badge lb-1">TYPE-1 · CSL</span>
+        <span class="lamp-badge lb-2">TYPE-2 · CFL</span>
+        <span class="lamp-badge lb-3">TYPE-3 · REG</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-inner fade-in">
+    <div class="page-title">Chomsky Hierarchy</div>
+    <div class="page-sub">Four nested classes of formal languages, each recognized by a progressively more powerful abstract machine. Click any ring to explore the full formal definition, grammar form, recognizer, closure properties, pumping lemma, and canonical examples.</div>
+
+    <div class="hero-strip">
+      <div class="hero-stat"><div class="hero-stat-val">4</div><div class="hero-stat-label">Language Classes</div></div>
+      <div class="hero-stat"><div class="hero-stat-val hi3">REG</div><div class="hero-stat-label">⊊ CFL ⊊ CSL ⊊ RE</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">1956</div><div class="hero-stat-label">Year introduced</div></div>
+      <div class="hero-stat"><div class="hero-stat-val hi0">∞</div><div class="hero-stat-label">Type-0 tape cells</div></div>
+    </div>
+
+    <!-- ============================================================
+         INTERACTIVE VENN + DETAIL PANEL
+         ============================================================ -->
+    <div class="venn-main-split">
+
+      <!-- LEFT: SVG Venn Diagram -->
+      <div class="venn-left-panel">
+        <div class="section-label" style="margin-bottom:10px">Set Containment · Click any ring</div>
+        <div class="venn-svg-wrap">
+          <svg id="vennSvg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+
+            <!-- ── Annular fill areas (even-odd fill rule = proper donut) ── -->
+            <path class="varea varea-0" id="varea-0" fill-rule="evenodd"
+              d="M 25,200 a 175,175 0 1,0 350,0 a 175,175 0 1,0 -350,0
+                 M 70,200 a 130,130 0 1,0 260,0 a 130,130 0 1,0 -260,0"/>
+            <path class="varea varea-1" id="varea-1" fill-rule="evenodd"
+              d="M 70,200 a 130,130 0 1,0 260,0 a 130,130 0 1,0 -260,0
+                 M 112,200 a 88,88 0 1,0 176,0 a 88,88 0 1,0 -176,0"/>
+            <path class="varea varea-2" id="varea-2" fill-rule="evenodd"
+              d="M 112,200 a 88,88 0 1,0 176,0 a 88,88 0 1,0 -176,0
+                 M 153,200 a 47,47 0 1,0 94,0 a 47,47 0 1,0 -94,0"/>
+            <circle class="varea varea-3" id="varea-3" cx="200" cy="200" r="47"/>
+
+            <!-- ── Ring border circles ── -->
+            <circle class="vring-border vring-border-0" id="vring-border-0" cx="200" cy="200" r="175"/>
+            <circle class="vring-border vring-border-1" id="vring-border-1" cx="200" cy="200" r="130"/>
+            <circle class="vring-border vring-border-2" id="vring-border-2" cx="200" cy="200" r="88"/>
+            <circle class="vring-border vring-border-3" id="vring-border-3" cx="200" cy="200" r="47"/>
+
+            <!-- ── Band labels (pointer-events:none so clicks fall through to paths) ── -->
+            <text class="vring-label vring-label-0" x="200" y="41" text-anchor="middle">TYPE-0 · RE</text>
+            <text class="vring-sub  vring-sub-0"  x="200" y="56" text-anchor="middle">Turing Machine</text>
+
+            <text class="vring-label vring-label-1" x="200" y="86" text-anchor="middle">TYPE-1 · CSL</text>
+            <text class="vring-sub  vring-sub-1"  x="200" y="101" text-anchor="middle">Lin. Bounded Automaton</text>
+
+            <text class="vring-label vring-label-2" x="200" y="128" text-anchor="middle">TYPE-2 · CFL</text>
+            <text class="vring-sub  vring-sub-2"  x="200" y="143" text-anchor="middle">Pushdown Automaton</text>
+
+            <text class="vring-label vring-label-3" x="200" y="195" text-anchor="middle">TYPE-3</text>
+            <text class="vring-label vring-label-3" x="200" y="209" text-anchor="middle">REG</text>
+            <text class="vring-sub  vring-sub-3"  x="200" y="222" text-anchor="middle">DFA / NFA</text>
+
+            <text class="vring-outside" x="10" y="394" text-anchor="start">⊇ All Languages</text>
+          </svg>
+        </div>
+        <div class="venn-hint-bar">
+          <span class="venn-hint-icon">↑</span>
+          <span id="vennHintText">Click any ring for full detail</span>
+        </div>
+      </div>
+
+      <!-- RIGHT: Detail Panel (populated by JS) -->
+      <div class="venn-detail-panel" id="vennDetailPanel"></div>
+
+    </div><!-- end venn-main-split -->
+
+    <!-- ============================================================
+         VENN INTERACTIVE EXAMPLES — shown below diagram on ring select
+         ============================================================ -->
+    <div id="venn-examples-panel" style="margin-top:28px;">
+
+      <!-- TYPE-0 Examples -->
+      <div id="venn-ex-0" style="display:none">
+          <div class="h-examples-section">
+            <div class="h-ex-title">Interactive Examples &amp; State Diagrams</div>
+            <div class="h-ex-tabs">
+              <button class="h-ex-tab active" onclick="showHEx(0,'halt',this)">Halting Problem</button>
+              <button class="h-ex-tab" onclick="showHEx(0,'utm',this)">Universal TM</button>
+              <button class="h-ex-tab" onclick="showHEx(0,'pcp',this)">PCP</button>
+            </div>
+            <div class="h-ex-body" id="hex-0-halt">
+              <div class="h-ex-desc">
+                <b style="color:var(--amber-bright)">L_halt = {⟨M,w⟩ | TM M halts on input w}</b><br>
+                Given a Turing machine encoding ⟨M⟩ and a string w, does M halt on w?
+                Proven undecidable by Turing (1936) via diagonalization. A TM U can simulate M on w and accept if M halts, but <em>cannot</em> detect infinite loops — so L_halt ∈ RE but ∉ Recursive.
+              </div>
+              <div class="h-ex-diagram-wrap">
+                <div class="h-ex-diagram-label">Universal TM simulating M on w</div>
+                <svg class="state-diagram sd-tm" id="sd-0-halt" viewBox="0 0 520 160" xmlns="http://www.w3.org/2000/svg">
+                  <!-- States -->
+                  <circle class="sd-state sd-s0" cx="60" cy="80" r="28"/>
+                  <text class="sd-label" x="60" y="75">q_init</text>
+                  <text class="sd-sublabel" x="60" y="89">load</text>
+
+                  <circle class="sd-state sd-s1" cx="180" cy="80" r="28"/>
+                  <text class="sd-label" x="180" y="75">q_sim</text>
+                  <text class="sd-sublabel" x="180" y="89">simulate</text>
+
+                  <circle class="sd-state sd-s2" cx="310" cy="40" r="28"/>
+                  <text class="sd-label" x="310" y="35">q_acc</text>
+                  <text class="sd-sublabel" x="310" y="49">M accepted</text>
+
+                  <circle class="sd-state sd-s3" cx="310" cy="120" r="28"/>
+                  <text class="sd-label" x="310" y="115">q_rej</text>
+                  <text class="sd-sublabel" x="310" y="129">M rejected</text>
+
+                  <ellipse class="sd-state sd-s4 sd-loop-state" cx="440" cy="80" r="32" ry="24"/>
+                  <text class="sd-label" x="440" y="75">q_loop</text>
+                  <text class="sd-sublabel" x="440" y="89">∞ loop?</text>
+
+                  <!-- Arrows -->
+                  <path class="sd-arrow" d="M 88,80 L 152,80" marker-end="url(#arr0)"/>
+                  <text class="sd-edge-label" x="120" y="72">⟨M,w⟩</text>
+
+                  <path class="sd-arrow" d="M 208,65 L 282,48" marker-end="url(#arr0)"/>
+                  <text class="sd-edge-label" x="236" y="52">M→q_acc</text>
+
+                  <path class="sd-arrow" d="M 208,95 L 282,112" marker-end="url(#arr0)"/>
+                  <text class="sd-edge-label" x="228" y="114">M→q_rej</text>
+
+                  <path class="sd-arrow sd-arrow-dashed" d="M 208,80 L 408,80" marker-end="url(#arr0)"/>
+                  <text class="sd-edge-label" x="300" y="72">M loops (?)</text>
+
+                  <!-- Self-loop on q_loop -->
+                  <path class="sd-self-loop sd-arrow-dashed" d="M 465,58 Q 510,40 472,58" marker-end="url(#arr0)"/>
+                  <text class="sd-edge-label" x="478" y="42">∞</text>
+
+                  <!-- Accept double ring -->
+                  <circle class="sd-accept-ring" cx="310" cy="40" r="22"/>
+                  <circle class="sd-accept-ring" cx="310" cy="120" r="22"/>
+
+                  <!-- Start arrow -->
+                  <path class="sd-arrow" d="M 16,80 L 32,80" marker-end="url(#arr0)"/>
+
+                  <defs>
+                    <marker id="arr0" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L8,3 z" fill="var(--amber-bright)"/>
+                    </marker>
+                  </defs>
+                </svg>
+                <div class="h-ex-animate-btn-row">
+                  <button class="h-ex-run-btn" onclick="animateTM('sd-0-halt')">▶ Animate</button>
+                  <span class="h-ex-anim-status" id="anim-status-sd-0-halt">Click ▶ to step through the simulation</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-ex-body" id="hex-0-utm" style="display:none">
+              <div class="h-ex-desc">
+                <b style="color:var(--amber-bright)">L_u = {⟨M,w⟩ | TM M accepts w}</b><br>
+                The Universal Turing Machine reads the encoding of M and simulates it on w.
+                This is strictly stronger than the halting problem: L_u ∈ RE, but its complement is <em>not</em> in RE — no TM can recognize "M does not accept w".
+              </div>
+              <div class="h-ex-diagram-wrap">
+                <div class="h-ex-diagram-label">Turing Machine configuration (infinite tape, R/W head)</div>
+                <svg class="state-diagram sd-tm" id="sd-0-utm" viewBox="0 0 520 170" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Tape cells -->
+                  <g class="sd-tape-group" id="tape-cells-utm">
+                    <rect class="sd-tape-cell sd-tape-blank" x="20" y="20" width="40" height="36"/>
+                    <text class="sd-tape-sym" x="40" y="44">⊔</text>
+                    <rect class="sd-tape-cell" x="60" y="20" width="40" height="36"/>
+                    <text class="sd-tape-sym" x="80" y="44">⟨M⟩</text>
+                    <rect class="sd-tape-cell sd-tape-active" x="100" y="20" width="40" height="36" id="utm-head-cell"/>
+                    <text class="sd-tape-sym" x="120" y="44" id="utm-head-sym">,</text>
+                    <rect class="sd-tape-cell" x="140" y="20" width="40" height="36"/>
+                    <text class="sd-tape-sym" x="160" y="44">w</text>
+                    <rect class="sd-tape-cell" x="180" y="20" width="40" height="36"/>
+                    <text class="sd-tape-sym" x="200" y="44">#</text>
+                    <rect class="sd-tape-cell sd-tape-work" x="220" y="20" width="40" height="36"/>
+                    <text class="sd-tape-sym" x="240" y="44">sim</text>
+                    <rect class="sd-tape-cell sd-tape-work" x="260" y="20" width="40" height="36"/>
+                    <text class="sd-tape-sym" x="280" y="44">...</text>
+                    <rect class="sd-tape-cell sd-tape-blank" x="300" y="20" width="40" height="36"/>
+                    <text class="sd-tape-sym" x="320" y="44">⊔</text>
+                    <rect class="sd-tape-cell sd-tape-blank" x="340" y="20" width="40" height="36"/>
+                    <text class="sd-tape-sym" x="360" y="44">⊔</text>
+                    <text class="sd-tape-sym" x="400" y="44">···</text>
+                  </g>
+                  <!-- R/W Head -->
+                  <polygon class="sd-rw-head" id="utm-rw-head" points="120,60 108,76 132,76" />
+                  <text class="sd-head-label" x="120" y="90">R/W head</text>
+                  <!-- States row -->
+                  <circle class="sd-state sd-s0" cx="80" cy="130" r="22"/>
+                  <text class="sd-label" x="80" y="126">q₀</text>
+                  <text class="sd-sublabel" x="80" y="140">start</text>
+                  <circle class="sd-state sd-s1" cx="170" cy="130" r="22"/>
+                  <text class="sd-label" x="170" y="126">q_r</text>
+                  <text class="sd-sublabel" x="170" y="140">run</text>
+                  <circle class="sd-state sd-s2" cx="270" cy="130" r="22"/>
+                  <circle class="sd-accept-ring" cx="270" cy="130" r="16"/>
+                  <text class="sd-label" x="270" y="126">q_acc</text>
+                  <text class="sd-sublabel" x="270" y="140">accept</text>
+                  <circle class="sd-state sd-s3" cx="370" cy="130" r="22"/>
+                  <text class="sd-label" x="370" y="126">q_rej</text>
+                  <text class="sd-sublabel" x="370" y="140">reject</text>
+                  <path class="sd-arrow" d="M 36,130 L 58,130" marker-end="url(#arr0b)"/>
+                  <path class="sd-arrow" d="M 102,130 L 148,130" marker-end="url(#arr0b)"/>
+                  <path class="sd-arrow" d="M 192,130 L 248,130" marker-end="url(#arr0b)"/>
+                  <path class="sd-arrow" d="M 192,130 Q 220,155 348,130" marker-end="url(#arr0b)"/>
+                  <text class="sd-edge-label" x="148" y="125">simulate M</text>
+                  <defs>
+                    <marker id="arr0b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L8,3 z" fill="var(--amber-bright)"/>
+                    </marker>
+                  </defs>
+                </svg>
+                <div class="h-ex-animate-btn-row">
+                  <button class="h-ex-run-btn" onclick="animateTape('utm-rw-head','utm-head-cell')">▶ Animate Head</button>
+                  <span class="h-ex-anim-status" id="anim-status-sd-0-utm">Watch the R/W head scan the encoded input</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-ex-body" id="hex-0-pcp" style="display:none">
+              <div class="h-ex-desc">
+                <b style="color:var(--amber-bright)">Post Correspondence Problem (PCP)</b><br>
+                Given a finite set of domino tiles {(u₁,v₁),…,(uₙ,vₙ)}, does a sequence of indices i₁,…,iₖ exist such that u_{i₁}…u_{iₖ} = v_{i₁}…v_{iₖ}?
+                PCP is RE (a TM can search for solutions) but undecidable. Widely used to prove other problems undecidable by reduction.
+              </div>
+              <div class="h-ex-diagram-wrap">
+                <div class="h-ex-diagram-label">PCP tile matching — search tree (TM explores nondeterministically)</div>
+                <svg class="state-diagram" id="sd-0-pcp" viewBox="0 0 520 170" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Tiles display -->
+                  <g>
+                    <rect class="sd-tile" x="20" y="10" width="60" height="50" rx="5"/>
+                    <line x1="20" y1="35" x2="80" y2="35" class="sd-tile-divider"/>
+                    <text class="sd-tile-text sd-tile-top" x="50" y="28">ab</text>
+                    <text class="sd-tile-text sd-tile-bot" x="50" y="52">a</text>
+                    <text class="sd-tile-idx" x="50" y="70">tile 1</text>
+
+                    <rect class="sd-tile" x="100" y="10" width="60" height="50" rx="5"/>
+                    <line x1="100" y1="35" x2="160" y2="35" class="sd-tile-divider"/>
+                    <text class="sd-tile-text sd-tile-top" x="130" y="28">b</text>
+                    <text class="sd-tile-text sd-tile-bot" x="130" y="52">ab</text>
+                    <text class="sd-tile-idx" x="130" y="70">tile 2</text>
+
+                    <rect class="sd-tile" x="180" y="10" width="60" height="50" rx="5"/>
+                    <line x1="180" y1="35" x2="240" y2="35" class="sd-tile-divider"/>
+                    <text class="sd-tile-text sd-tile-top" x="210" y="28">ca</text>
+                    <text class="sd-tile-text sd-tile-bot" x="210" y="52">ca</text>
+                    <text class="sd-tile-idx" x="210" y="70">tile 3</text>
+                  </g>
+                  <!-- TM Search states -->
+                  <circle class="sd-state sd-s0" cx="320" cy="40" r="24"/>
+                  <text class="sd-label" x="320" y="35">q_try</text>
+                  <text class="sd-sublabel" x="320" y="49">pick tile</text>
+                  <circle class="sd-state sd-s1" cx="430" cy="40" r="24"/>
+                  <text class="sd-label" x="430" y="35">q_check</text>
+                  <text class="sd-sublabel" x="430" y="49">match?</text>
+                  <circle class="sd-state sd-s2" cx="430" cy="120" r="24"/>
+                  <circle class="sd-accept-ring" cx="430" cy="120" r="18"/>
+                  <text class="sd-label" x="430" y="115">q_yes</text>
+                  <text class="sd-sublabel" x="430" y="129">ACCEPT</text>
+                  <path class="sd-arrow" d="M 276,40 L 296,40" marker-end="url(#arr0c)"/>
+                  <path class="sd-arrow sd-arrow-loop" d="M 344,26 Q 387,8 407,26" marker-end="url(#arr0c)"/>
+                  <text class="sd-edge-label" x="372" y="12">no match yet</text>
+                  <path class="sd-arrow" d="M 430,64 L 430,96" marker-end="url(#arr0c)"/>
+                  <text class="sd-edge-label" x="436" y="85">top=bot</text>
+                  <defs>
+                    <marker id="arr0c" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L8,3 z" fill="var(--amber-bright)"/>
+                    </marker>
+                  </defs>
+                </svg>
+                <div class="h-ex-animate-btn-row">
+                  <button class="h-ex-run-btn" onclick="animatePCP()">▶ Show Solution Search</button>
+                  <span class="h-ex-anim-status" id="anim-status-sd-0-pcp">Tiles 1,2,3 → top: "abbca" = bot: "aabca"? Click to verify</span>
+                </div>
+              </div>
+            </div>
+          </div><!-- end h-examples-section -->
+      </div><!-- end venn-ex-0 -->
+
+      <!-- TYPE-1 Examples -->
+      <div id="venn-ex-1" style="display:none">
+          <div class="h-examples-section">
+            <div class="h-ex-title">Interactive Examples &amp; State Diagrams</div>
+            <div class="h-ex-tabs">
+              <button class="h-ex-tab active" onclick="showHEx(1,'anbncn',this)">aⁿbⁿcⁿ</button>
+              <button class="h-ex-tab" onclick="showHEx(1,'ww',this)">ww copy</button>
+              <button class="h-ex-tab" onclick="showHEx(1,'prime',this)">aⁿ prime</button>
+            </div>
+
+            <div class="h-ex-body" id="hex-1-anbncn">
+              <div class="h-ex-desc">
+                <b style="color:var(--teal-bright)">L = {aⁿbⁿcⁿ | n≥1}</b><br>
+                The canonical CSL. An LBA marks each <em>a</em> with A, then matches one <em>b</em>→B and one <em>c</em>→C per pass, repeating until all symbols are marked. Requires three-way synchronization — no CFL can count three equal groups (fails CFL pumping lemma).
+              </div>
+              <div class="h-ex-diagram-wrap">
+                <div class="h-ex-diagram-label">LBA for aⁿbⁿcⁿ — marking passes on bounded tape</div>
+                <svg class="state-diagram" id="sd-1-anbncn" viewBox="0 0 520 170" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Tape -->
+                  <g id="tape-anbncn">
+                    <rect class="sd-tape-cell sd-tape-active" x="10" y="12" width="38" height="34" id="tc1-an"/>
+                    <text class="sd-tape-sym" x="29" y="35" id="ts1-an">a</text>
+                    <rect class="sd-tape-cell" x="48" y="12" width="38" height="34"/>
+                    <text class="sd-tape-sym" x="67" y="35">a</text>
+                    <rect class="sd-tape-cell" x="86" y="12" width="38" height="34"/>
+                    <text class="sd-tape-sym" x="105" y="35">b</text>
+                    <rect class="sd-tape-cell" x="124" y="12" width="38" height="34"/>
+                    <text class="sd-tape-sym" x="143" y="35">b</text>
+                    <rect class="sd-tape-cell" x="162" y="12" width="38" height="34"/>
+                    <text class="sd-tape-sym" x="181" y="35">c</text>
+                    <rect class="sd-tape-cell" x="200" y="12" width="38" height="34"/>
+                    <text class="sd-tape-sym" x="219" y="35">c</text>
+                    <text class="sd-tape-note" x="255" y="32">← bounded: 6 cells for "aabbcc"</text>
+                  </g>
+                  <!-- LBA head -->
+                  <polygon class="sd-rw-head sd-rw-teal" id="lba-head-an" points="29,50 17,64 41,64"/>
+                  <!-- States -->
+                  <circle class="sd-state sd-s1-csl" cx="60" cy="115" r="24"/>
+                  <text class="sd-label" x="60" y="110">q_scan</text>
+                  <text class="sd-sublabel" x="60" y="124">find 'a'</text>
+
+                  <circle class="sd-state sd-s1-csl" cx="170" cy="115" r="24"/>
+                  <text class="sd-label" x="170" y="110">q_B</text>
+                  <text class="sd-sublabel" x="170" y="124">find 'b'</text>
+
+                  <circle class="sd-state sd-s1-csl" cx="280" cy="115" r="24"/>
+                  <text class="sd-label" x="280" y="110">q_C</text>
+                  <text class="sd-sublabel" x="280" y="124">find 'c'</text>
+
+                  <circle class="sd-state sd-s1-csl" cx="390" cy="115" r="24"/>
+                  <text class="sd-label" x="390" y="110">q_back</text>
+                  <text class="sd-sublabel" x="390" y="124">reset</text>
+
+                  <circle class="sd-state sd-s1-csl" cx="170" cy="155" r="18"/>
+                  <circle class="sd-accept-ring-teal" cx="170" cy="155" r="12"/>
+                  <text class="sd-label" x="170" y="158">acc</text>
+
+                  <path class="sd-arrow sd-arrow-teal" d="M 16,115 L 36,115" marker-end="url(#arr1)"/>
+                  <path class="sd-arrow sd-arrow-teal" d="M 84,115 L 146,115" marker-end="url(#arr1)"/>
+                  <text class="sd-edge-label" x="108" y="109">a→A, R</text>
+                  <path class="sd-arrow sd-arrow-teal" d="M 194,115 L 256,115" marker-end="url(#arr1)"/>
+                  <text class="sd-edge-label" x="218" y="109">b→B, R</text>
+                  <path class="sd-arrow sd-arrow-teal" d="M 304,115 L 366,115" marker-end="url(#arr1)"/>
+                  <text class="sd-edge-label" x="328" y="109">c→C, R</text>
+                  <path class="sd-arrow sd-arrow-teal" d="M 390,91 Q 240,70 84,91" marker-end="url(#arr1)"/>
+                  <text class="sd-edge-label" x="230" y="74">go left, find next 'a'</text>
+                  <path class="sd-arrow sd-arrow-teal" d="M 170,139 L 170,137" marker-end="url(#arr1)"/>
+                  <text class="sd-edge-label" x="178" y="148">all=ABC</text>
+                  <defs>
+                    <marker id="arr1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L8,3 z" fill="var(--teal-bright)"/>
+                    </marker>
+                  </defs>
+                </svg>
+                <div class="h-ex-animate-btn-row">
+                  <button class="h-ex-run-btn h-ex-run-teal" onclick="animateLBA('lba-head-an','tc1-an','ts1-an')">▶ Animate LBA</button>
+                  <span class="h-ex-anim-status" id="anim-status-sd-1-anbncn">Watch the LBA mark a→A, b→B, c→C in passes</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-ex-body" id="hex-1-ww" style="display:none">
+              <div class="h-ex-desc">
+                <b style="color:var(--teal-bright)">L = {ww | w∈{a,b}*}</b><br>
+                The copy language. LBA finds the middle, then compares position i with position i+n, moving back and forth to verify both halves match exactly. Not CFL — the CFL pumping lemma fails for w=a^p b^p a^p b^p.
+              </div>
+              <div class="h-ex-diagram-wrap">
+                <div class="h-ex-diagram-label">LBA verifying w=w — comparing first and second halves</div>
+                <svg class="state-diagram" id="sd-1-ww" viewBox="0 0 520 165" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Tape for "abab" -->
+                  <rect class="sd-tape-cell sd-tape-active" x="10" y="12" width="44" height="34"/>
+                  <text class="sd-tape-sym" x="32" y="35">a</text>
+                  <rect class="sd-tape-cell" x="54" y="12" width="44" height="34"/>
+                  <text class="sd-tape-sym" x="76" y="35">b</text>
+                  <rect class="sd-tape-cell sd-tape-mid" x="98" y="12" width="10" height="34"/>
+                  <text class="sd-tape-sym" x="103" y="35" style="font-size:7px">│</text>
+                  <rect class="sd-tape-cell" x="108" y="12" width="44" height="34"/>
+                  <text class="sd-tape-sym" x="130" y="35">a</text>
+                  <rect class="sd-tape-cell" x="152" y="12" width="44" height="34"/>
+                  <text class="sd-tape-sym" x="174" y="35">b</text>
+                  <text class="sd-tape-note" x="205" y="32">"abab" = "ab"+"ab" ✓</text>
+                  <!-- Arrows comparing halves -->
+                  <path class="sd-compare-arrow" d="M 32,50 Q 32,72 130,72 Q 130,50 130,50" marker-end="url(#arr1b)"/>
+                  <text class="sd-edge-label" x="70" y="82">compare a↔a</text>
+                  <!-- States -->
+                  <circle class="sd-state sd-s1-csl" cx="70" cy="120" r="24"/>
+                  <text class="sd-label" x="70" y="115">q_mid</text>
+                  <text class="sd-sublabel" x="70" y="129">find mid</text>
+                  <circle class="sd-state sd-s1-csl" cx="190" cy="120" r="24"/>
+                  <text class="sd-label" x="190" y="115">q_L</text>
+                  <text class="sd-sublabel" x="190" y="129">read left</text>
+                  <circle class="sd-state sd-s1-csl" cx="310" cy="120" r="24"/>
+                  <text class="sd-label" x="310" y="115">q_R</text>
+                  <text class="sd-sublabel" x="310" y="129">check right</text>
+                  <circle class="sd-state sd-s1-csl" cx="430" cy="120" r="24"/>
+                  <circle class="sd-accept-ring-teal" cx="430" cy="120" r="18"/>
+                  <text class="sd-label" x="430" y="115">q_acc</text>
+                  <text class="sd-sublabel" x="430" y="129">accept</text>
+                  <path class="sd-arrow sd-arrow-teal" d="M 20,120 L 46,120" marker-end="url(#arr1b)"/>
+                  <path class="sd-arrow sd-arrow-teal" d="M 94,120 L 166,120" marker-end="url(#arr1b)"/>
+                  <path class="sd-arrow sd-arrow-teal" d="M 214,120 L 286,120" marker-end="url(#arr1b)"/>
+                  <path class="sd-arrow sd-arrow-teal" d="M 334,120 L 406,120" marker-end="url(#arr1b)"/>
+                  <text class="sd-edge-label" x="142" y="112">mark sym</text>
+                  <text class="sd-edge-label" x="252" y="112">jump to R</text>
+                  <text class="sd-edge-label" x="358" y="112">all match</text>
+                  <defs>
+                    <marker id="arr1b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L8,3 z" fill="var(--teal-bright)"/>
+                    </marker>
+                  </defs>
+                </svg>
+                <div class="h-ex-animate-btn-row">
+                  <button class="h-ex-run-btn h-ex-run-teal" onclick="animateWW()">▶ Animate Comparison</button>
+                  <span class="h-ex-anim-status" id="anim-status-sd-1-ww">The LBA bounces between halves to verify w=w</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-ex-body" id="hex-1-prime" style="display:none">
+              <div class="h-ex-desc">
+                <b style="color:var(--teal-bright)">L = {aⁿ | n is prime}</b><br>
+                The LBA performs trial division: for each divisor d from 2 to √n, it checks if d divides n by repeatedly subtracting d from n. Requires O(n) tape space. Shows number-theoretic predicates can be context-sensitive.
+              </div>
+              <div class="h-ex-diagram-wrap">
+                <div class="h-ex-diagram-label">LBA trial division for primality — "aaaaa" (n=5, prime)</div>
+                <svg class="state-diagram" id="sd-1-prime" viewBox="0 0 520 170" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Tape -->
+                  <rect class="sd-tape-cell sd-tape-active" x="10" y="12" width="32" height="34"/>
+                  <text class="sd-tape-sym" x="26" y="35">a</text>
+                  <rect class="sd-tape-cell" x="42" y="12" width="32" height="34"/>
+                  <text class="sd-tape-sym" x="58" y="35">a</text>
+                  <rect class="sd-tape-cell" x="74" y="12" width="32" height="34"/>
+                  <text class="sd-tape-sym" x="90" y="35">a</text>
+                  <rect class="sd-tape-cell" x="106" y="12" width="32" height="34"/>
+                  <text class="sd-tape-sym" x="122" y="35">a</text>
+                  <rect class="sd-tape-cell" x="138" y="12" width="32" height="34"/>
+                  <text class="sd-tape-sym" x="154" y="35">a</text>
+                  <text class="sd-tape-note" x="182" y="32">n=5 (prime) ✓</text>
+                  <!-- Trial division display -->
+                  <text class="sd-tape-note" x="10" y="60">Try d=2: 5÷2 = 2 rem 1 ✓ (not divisible)</text>
+                  <text class="sd-tape-note" x="10" y="74">Try d=3: 5÷3 = 1 rem 2 ✓ (not divisible)</text>
+                  <text class="sd-tape-note" x="10" y="88">√5 ≈ 2.2 → done. 5 is prime → ACCEPT</text>
+                  <!-- States -->
+                  <circle class="sd-state sd-s1-csl" cx="60" cy="130" r="24"/>
+                  <text class="sd-label" x="60" y="125">q_init</text>
+                  <text class="sd-sublabel" x="60" y="139">n=?</text>
+                  <circle class="sd-state sd-s1-csl" cx="180" cy="130" r="24"/>
+                  <text class="sd-label" x="180" y="125">q_div</text>
+                  <text class="sd-sublabel" x="180" y="139">try d</text>
+                  <circle class="sd-state sd-s1-csl" cx="300" cy="130" r="24"/>
+                  <text class="sd-label" x="300" y="125">q_sub</text>
+                  <text class="sd-sublabel" x="300" y="139">subtract</text>
+                  <circle class="sd-state sd-s1-csl" cx="420" cy="105" r="24"/>
+                  <circle class="sd-accept-ring-teal" cx="420" cy="105" r="18"/>
+                  <text class="sd-label" x="420" y="100">q_acc</text>
+                  <text class="sd-sublabel" x="420" y="114">prime!</text>
+                  <circle class="sd-state sd-s3" cx="420" cy="155" r="24"/>
+                  <text class="sd-label" x="420" y="150">q_rej</text>
+                  <text class="sd-sublabel" x="420" y="164">composite</text>
+                  <path class="sd-arrow sd-arrow-teal" d="M 16,130 L 36,130" marker-end="url(#arr1c)"/>
+                  <path class="sd-arrow sd-arrow-teal" d="M 84,130 L 156,130" marker-end="url(#arr1c)"/>
+                  <path class="sd-arrow sd-arrow-teal" d="M 204,130 L 276,130" marker-end="url(#arr1c)"/>
+                  <path class="sd-arrow sd-arrow-teal" d="M 300,106 Q 300,84 180,106 " marker-end="url(#arr1c)"/>
+                  <text class="sd-edge-label" x="225" y="88">rem≠0, d++</text>
+                  <path class="sd-arrow sd-arrow-teal" d="M 320,115 L 400,110" marker-end="url(#arr1c)"/>
+                  <text class="sd-edge-label" x="348" y="107">d&gt;√n</text>
+                  <path class="sd-arrow" d="M 320,144 L 400,152" marker-end="url(#arr1c)"/>
+                  <text class="sd-edge-label" x="344" y="155">rem=0</text>
+                  <defs>
+                    <marker id="arr1c" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L8,3 z" fill="var(--teal-bright)"/>
+                    </marker>
+                  </defs>
+                </svg>
+                <div class="h-ex-animate-btn-row">
+                  <button class="h-ex-run-btn h-ex-run-teal" onclick="animatePrime()">▶ Animate Division</button>
+                  <span class="h-ex-anim-status" id="anim-status-sd-1-prime">Trial division: test d=2,3,… up to √n</span>
+                </div>
+              </div>
+            </div>
+          </div><!-- end h-examples-section -->
+      </div><!-- end venn-ex-1 -->
+
+      <!-- TYPE-2 Examples -->
+      <div id="venn-ex-2" style="display:none">
+          <div class="h-examples-section">
+            <div class="h-ex-title">Interactive Examples &amp; State Diagrams</div>
+            <div class="h-ex-tabs">
+              <button class="h-ex-tab active" onclick="showHEx(2,'anbn',this)">aⁿbⁿ (PDA)</button>
+              <button class="h-ex-tab" onclick="showHEx(2,'parens',this)">Balanced ()</button>
+              <button class="h-ex-tab" onclick="showHEx(2,'pal',this)">Palindromes</button>
+            </div>
+
+            <div class="h-ex-body" id="hex-2-anbn">
+              <div class="h-ex-desc">
+                <b style="color:var(--purple-bright)">L = {aⁿbⁿ | n≥0}</b> — Grammar: S → aSb | ε<br>
+                The PDA pushes one stack symbol per <em>a</em>, then pops one per <em>b</em>. Accepting by empty stack when no b's remain.
+                The stack provides the "counter" that a finite automaton lacks — this is exactly why DFAs cannot recognize this language.
+              </div>
+              <div class="h-ex-diagram-wrap">
+                <div class="h-ex-diagram-label">NPDA for aⁿbⁿ — stack state while reading "aaabbb"</div>
+                <svg class="state-diagram" id="sd-2-anbn" viewBox="0 0 520 170" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Stack visual -->
+                  <g id="pda-stack-anbn">
+                    <text class="sd-stack-label" x="30" y="20">Stack:</text>
+                    <rect class="sd-stack-cell" x="14" y="24" width="36" height="24" id="stk0-anbn"/>
+                    <text class="sd-tape-sym" x="32" y="41" id="stk0t-anbn">Z₀</text>
+                    <rect class="sd-stack-cell" x="14" y="48" width="36" height="24" id="stk1-anbn"/>
+                    <text class="sd-tape-sym" x="32" y="65" id="stk1t-anbn"> </text>
+                    <rect class="sd-stack-cell" x="14" y="72" width="36" height="24" id="stk2-anbn"/>
+                    <text class="sd-tape-sym" x="32" y="89" id="stk2t-anbn"> </text>
+                    <rect class="sd-stack-cell" x="14" y="96" width="36" height="24" id="stk3-anbn"/>
+                    <text class="sd-tape-sym" x="32" y="113" id="stk3t-anbn"> </text>
+                  </g>
+                  <!-- Input tape -->
+                  <text class="sd-stack-label" x="70" y="20">Input:</text>
+                  <rect class="sd-tape-cell" x="64" y="24" width="36" height="24"/>
+                  <text class="sd-tape-sym" x="82" y="42">a</text>
+                  <rect class="sd-tape-cell" x="100" y="24" width="36" height="24"/>
+                  <text class="sd-tape-sym" x="118" y="42">a</text>
+                  <rect class="sd-tape-cell" x="136" y="24" width="36" height="24"/>
+                  <text class="sd-tape-sym" x="154" y="42">a</text>
+                  <rect class="sd-tape-cell" x="172" y="24" width="36" height="24"/>
+                  <text class="sd-tape-sym" x="190" y="42">b</text>
+                  <rect class="sd-tape-cell" x="208" y="24" width="36" height="24"/>
+                  <text class="sd-tape-sym" x="226" y="42">b</text>
+                  <rect class="sd-tape-cell" x="244" y="24" width="36" height="24"/>
+                  <text class="sd-tape-sym" x="262" y="42">b</text>
+                  <!-- PDA States -->
+                  <circle class="sd-state sd-s2-cfl" cx="330" cy="50" r="24"/>
+                  <text class="sd-label" x="330" y="45">q₀</text>
+                  <text class="sd-sublabel" x="330" y="59">push</text>
+                  <circle class="sd-state sd-s2-cfl" cx="440" cy="50" r="24"/>
+                  <text class="sd-label" x="440" y="45">q₁</text>
+                  <text class="sd-sublabel" x="440" y="59">pop</text>
+                  <circle class="sd-state sd-s2-cfl" cx="440" cy="130" r="24"/>
+                  <circle class="sd-accept-ring-purple" cx="440" cy="130" r="18"/>
+                  <text class="sd-label" x="440" y="125">q_acc</text>
+                  <text class="sd-sublabel" x="440" y="139">ε stack</text>
+                  <!-- Self-loops -->
+                  <path class="sd-arrow sd-arrow-purple" d="M 308,34 Q 330,10 352,34" marker-end="url(#arr2)"/>
+                  <text class="sd-edge-label" x="318" y="12">a,Z₀→AZ₀</text>
+                  <path class="sd-arrow sd-arrow-purple" d="M 318,62 Q 330,88 342,62" marker-end="url(#arr2)"/>
+                  <text class="sd-edge-label" x="316" y="90">a,A→AA</text>
+                  <path class="sd-arrow sd-arrow-purple" d="M 418,36 Q 440,10 462,36" marker-end="url(#arr2)"/>
+                  <text class="sd-edge-label" x="428" y="12">b,A→ε</text>
+                  <path class="sd-arrow sd-arrow-purple" d="M 354,50 L 416,50" marker-end="url(#arr2)"/>
+                  <text class="sd-edge-label" x="372" y="44">b,A→ε</text>
+                  <path class="sd-arrow sd-arrow-purple" d="M 440,74 L 440,106" marker-end="url(#arr2)"/>
+                  <text class="sd-edge-label" x="446" y="94">ε,Z₀→ε</text>
+                  <path class="sd-arrow sd-arrow-purple" d="M 286,50 L 306,50" marker-end="url(#arr2)"/>
+                  <defs>
+                    <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L8,3 z" fill="var(--purple-bright)"/>
+                    </marker>
+                  </defs>
+                </svg>
+                <div class="h-ex-animate-btn-row">
+                  <button class="h-ex-run-btn h-ex-run-purple" onclick="animatePDA('anbn')">▶ Animate Stack</button>
+                  <span class="h-ex-anim-status" id="anim-status-sd-2-anbn">Watch stack grow (push a's) then shrink (pop b's)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-ex-body" id="hex-2-parens" style="display:none">
+              <div class="h-ex-desc">
+                <b style="color:var(--purple-bright)">Balanced Parentheses</b> — Grammar: S → (S)S | ε<br>
+                The basis of all syntactic parsing in programming languages. Every open paren is pushed; every close paren pops one. Accept when stack is empty and input is exhausted. This is a DCFL — deterministic PDA suffices.
+              </div>
+              <div class="h-ex-diagram-wrap">
+                <div class="h-ex-diagram-label">DPDA for balanced parens — reading "((()))"</div>
+                <svg class="state-diagram" id="sd-2-parens" viewBox="0 0 520 165" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Input -->
+                  <text class="sd-stack-label" x="14" y="18">Input: ( ( ( ) ) )</text>
+                  <text class="sd-stack-label" x="14" y="32">Stack depth:</text>
+                  <!-- Bar chart of stack depth -->
+                  <rect class="sd-bar sd-bar-purple" x="14" y="80" width="30" height="10" id="bar0p"/>
+                  <rect class="sd-bar sd-bar-purple" x="50" y="65" width="30" height="25" id="bar1p"/>
+                  <rect class="sd-bar sd-bar-purple" x="86" y="50" width="30" height="40" id="bar2p"/>
+                  <rect class="sd-bar sd-bar-purple" x="122" y="65" width="30" height="25" id="bar3p"/>
+                  <rect class="sd-bar sd-bar-purple" x="158" y="80" width="30" height="10" id="bar4p"/>
+                  <rect class="sd-bar sd-bar-purple" x="194" y="88" width="30" height="2" id="bar5p"/>
+                  <text class="sd-tape-note" x="14" y="100">( → push</text>
+                  <text class="sd-tape-note" x="50" y="100">( → push</text>
+                  <text class="sd-tape-note" x="86" y="100">( → push</text>
+                  <text class="sd-tape-note" x="122" y="100">) → pop</text>
+                  <text class="sd-tape-note" x="158" y="100">) → pop</text>
+                  <text class="sd-tape-note" x="194" y="100">) → pop</text>
+                  <text class="sd-tape-note" x="232" y="100">depth=0 ✓</text>
+                  <!-- PDA States -->
+                  <circle class="sd-state sd-s2-cfl" cx="320" cy="80" r="24"/>
+                  <circle class="sd-accept-ring-purple" cx="320" cy="80" r="18"/>
+                  <text class="sd-label" x="320" y="75">q₀</text>
+                  <text class="sd-sublabel" x="320" y="89">match</text>
+                  <circle class="sd-state sd-s3" cx="450" cy="80" r="24"/>
+                  <text class="sd-label" x="450" y="75">q_err</text>
+                  <text class="sd-sublabel" x="450" y="89">unbalanced</text>
+                  <path class="sd-arrow sd-arrow-purple" d="M 296,64 Q 320,38 344,64" marker-end="url(#arr2b)"/>
+                  <text class="sd-edge-label" x="306" y="42">( → push</text>
+                  <path class="sd-arrow sd-arrow-purple" d="M 296,96 Q 320,122 344,96" marker-end="url(#arr2b)"/>
+                  <text class="sd-edge-label" x="306" y="124">),A→ε</text>
+                  <path class="sd-arrow" d="M 344,80 L 426,80" marker-end="url(#arr2b)"/>
+                  <text class="sd-edge-label" x="362" y="74">,Z₀→err</text>
+                  <path class="sd-arrow" d="M 276,80 L 296,80" marker-end="url(#arr2b)"/>
+                  <defs>
+                    <marker id="arr2b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L8,3 z" fill="var(--purple-bright)"/>
+                    </marker>
+                  </defs>
+                </svg>
+                <div class="h-ex-animate-btn-row">
+                  <button class="h-ex-run-btn h-ex-run-purple" onclick="animateParens()">▶ Animate Depth</button>
+                  <span class="h-ex-anim-status" id="anim-status-sd-2-parens">Stack depth rises on '(' and falls on ')' — accept at depth 0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-ex-body" id="hex-2-pal" style="display:none">
+              <div class="h-ex-desc">
+                <b style="color:var(--purple-bright)">Palindromes L = {w | w = wᴿ}</b> — Grammar: S → aSa | bSb | a | b | ε<br>
+                Requires <em>nondeterministic</em> PDA: it must guess the midpoint to start popping. A deterministic PDA cannot recognize palindromes over {a,b} without an end-marker. This shows DCFL ⊊ CFL — nondeterminism adds power.
+              </div>
+              <div class="h-ex-diagram-wrap">
+                <div class="h-ex-diagram-label">NPDA for palindromes — guessing midpoint of "abba"</div>
+                <svg class="state-diagram" id="sd-2-pal" viewBox="0 0 520 160" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Input tape -->
+                  <rect class="sd-tape-cell" x="14" y="14" width="36" height="28"/>
+                  <text class="sd-tape-sym" x="32" y="34">a</text>
+                  <rect class="sd-tape-cell" x="50" y="14" width="36" height="28"/>
+                  <text class="sd-tape-sym" x="68" y="34">b</text>
+                  <rect class="sd-tape-cell sd-tape-mid" x="86" y="14" width="16" height="28"/>
+                  <text class="sd-tape-sym" x="94" y="34" style="font-size:8px">mid?</text>
+                  <rect class="sd-tape-cell" x="102" y="14" width="36" height="28"/>
+                  <text class="sd-tape-sym" x="120" y="34">b</text>
+                  <rect class="sd-tape-cell" x="138" y="14" width="36" height="28"/>
+                  <text class="sd-tape-sym" x="156" y="34">a</text>
+                  <!-- Push phase labels -->
+                  <path class="sd-phase-arrow" d="M 32,46 L 32,56"/>
+                  <text class="sd-tape-note" x="14" y="68">push a</text>
+                  <path class="sd-phase-arrow" d="M 68,46 L 68,56"/>
+                  <text class="sd-tape-note" x="50" y="68">push b</text>
+                  <path class="sd-phase-arrow" d="M 120,46 L 120,56"/>
+                  <text class="sd-tape-note" x="100" y="68">pop b ✓</text>
+                  <path class="sd-phase-arrow" d="M 156,46 L 156,56"/>
+                  <text class="sd-tape-note" x="136" y="68">pop a ✓</text>
+                  <!-- NPDA States -->
+                  <circle class="sd-state sd-s2-cfl" cx="290" cy="70" r="24"/>
+                  <text class="sd-label" x="290" y="65">q₀</text>
+                  <text class="sd-sublabel" x="290" y="79">push</text>
+                  <circle class="sd-state sd-s2-cfl" cx="400" cy="70" r="24"/>
+                  <text class="sd-label" x="400" y="65">q₁</text>
+                  <text class="sd-sublabel" x="400" y="79">pop</text>
+                  <circle class="sd-state sd-s2-cfl" cx="400" cy="140" r="18"/>
+                  <circle class="sd-accept-ring-purple" cx="400" cy="140" r="13"/>
+                  <text class="sd-label" x="400" y="143">acc</text>
+                  <path class="sd-arrow sd-arrow-purple" d="M 266,54 Q 290,28 314,54" marker-end="url(#arr2c)"/>
+                  <text class="sd-edge-label" x="276" y="32">a,Z→AZ</text>
+                  <path class="sd-arrow sd-arrow-purple" d="M 266,86 Q 290,112 314,86" marker-end="url(#arr2c)"/>
+                  <text class="sd-edge-label" x="276" y="115">b,Z→BZ</text>
+                  <path class="sd-arrow sd-arrow-purple" d="M 314,70 L 376,70" marker-end="url(#arr2c)"/>
+                  <text class="sd-edge-label" x="328" y="64">ε, guess mid</text>
+                  <path class="sd-arrow sd-arrow-purple" d="M 376,56 Q 400,30 424,56" marker-end="url(#arr2c)"/>
+                  <text class="sd-edge-label" x="386" y="32">a,A→ε</text>
+                  <path class="sd-arrow sd-arrow-purple" d="M 400,94 L 400,122" marker-end="url(#arr2c)"/>
+                  <text class="sd-edge-label" x="406" y="112">ε,Z→ε</text>
+                  <path class="sd-arrow sd-arrow-purple" d="M 246,70 L 266,70" marker-end="url(#arr2c)"/>
+                  <defs>
+                    <marker id="arr2c" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L8,3 z" fill="var(--purple-bright)"/>
+                    </marker>
+                  </defs>
+                </svg>
+                <div class="h-ex-animate-btn-row">
+                  <button class="h-ex-run-btn h-ex-run-purple" onclick="animatePalindrome()">▶ Animate NPDA</button>
+                  <span class="h-ex-anim-status" id="anim-status-sd-2-pal">Nondeterministically guess the midpoint, then pop-match</span>
+                </div>
+              </div>
+            </div>
+          </div><!-- end h-examples-section -->
+      </div><!-- end venn-ex-2 -->
+
+      <!-- TYPE-3 Examples -->
+      <div id="venn-ex-3" style="display:none">
+          <div class="h-examples-section">
+            <div class="h-ex-title">Interactive Examples &amp; State Diagrams</div>
+            <div class="h-ex-tabs">
+              <button class="h-ex-tab active" onclick="showHEx(3,'abstar',this)">(ab)*</button>
+              <button class="h-ex-tab" onclick="showHEx(3,'evena',this)">Even #a's</button>
+              <button class="h-ex-tab" onclick="showHEx(3,'endab',this)">Ends "ab"</button>
+            </div>
+
+            <div class="h-ex-body" id="hex-3-abstar">
+              <div class="h-ex-desc">
+                <b style="color:var(--green-bright)">L = (ab)* = {ε, ab, abab, ababab, …}</b><br>
+                A 3-state DFA. State q₀ is both start and accept. Reading 'a' goes to q₁, reading 'b' from q₁ returns to q₀. Any deviation falls into the dead state q_err.
+                Myhill-Nerode index = 3 → minimal DFA has exactly 3 states.
+              </div>
+              <div class="h-ex-diagram-wrap">
+                <div class="h-ex-diagram-label">DFA for (ab)* — 3 states</div>
+                <svg class="state-diagram" id="sd-3-abstar" viewBox="0 0 520 160" xmlns="http://www.w3.org/2000/svg">
+                  <!-- States -->
+                  <circle class="sd-state sd-s3-reg" cx="120" cy="80" r="30" id="dfa-q0-ab"/>
+                  <circle class="sd-accept-ring-green" cx="120" cy="80" r="24"/>
+                  <text class="sd-label" x="120" y="75">q₀</text>
+                  <text class="sd-sublabel" x="120" y="89">start/acc</text>
+
+                  <circle class="sd-state sd-s3-reg" cx="280" cy="80" r="30" id="dfa-q1-ab"/>
+                  <text class="sd-label" x="280" y="75">q₁</text>
+                  <text class="sd-sublabel" x="280" y="89">saw 'a'</text>
+
+                  <circle class="sd-state sd-s3-dead" cx="200" cy="145" r="26" id="dfa-qerr-ab"/>
+                  <text class="sd-label" x="200" y="140">q_err</text>
+                  <text class="sd-sublabel" x="200" y="153">dead</text>
+
+                  <!-- Transitions -->
+                  <!-- q0 --a--> q1 -->
+                  <path class="sd-arrow sd-arrow-green" d="M 150,68 L 250,68" marker-end="url(#arr3)"/>
+                  <text class="sd-edge-label" x="192" y="62">a</text>
+                  <!-- q1 --b--> q0 -->
+                  <path class="sd-arrow sd-arrow-green" d="M 252,94 L 148,94" marker-end="url(#arr3)"/>
+                  <text class="sd-edge-label" x="192" y="106">b</text>
+                  <!-- q0 --b--> q_err -->
+                  <path class="sd-arrow" d="M 110,109 L 182,140" marker-end="url(#arr3)"/>
+                  <text class="sd-edge-label" x="126" y="132">b</text>
+                  <!-- q1 --a--> q_err -->
+                  <path class="sd-arrow" d="M 290,109 L 220,140" marker-end="url(#arr3)"/>
+                  <text class="sd-edge-label" x="262" y="132">a</text>
+                  <!-- q_err --a,b--> q_err (self-loop) -->
+                  <path class="sd-arrow" d="M 176,157 Q 160,175 176,165" marker-end="url(#arr3)"/>
+                  <text class="sd-edge-label" x="140" y="176">a,b</text>
+                  <!-- Start arrow -->
+                  <path class="sd-arrow sd-arrow-green" d="M 72,80 L 90,80" marker-end="url(#arr3)"/>
+
+                  <!-- Live trace indicator -->
+                  <circle class="sd-trace-dot" id="trace-dot-abstar" cx="120" cy="80" r="8" style="opacity:0"/>
+
+                  <defs>
+                    <marker id="arr3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L8,3 z" fill="var(--green-bright)"/>
+                    </marker>
+                  </defs>
+                </svg>
+                <div class="h-ex-animate-btn-row">
+                  <button class="h-ex-run-btn h-ex-run-green" onclick="animateDFA('abstar','ababab')">▶ Trace "ababab"</button>
+                  <input class="h-ex-input" id="dfa-input-abstar" placeholder="Type a string…" value="ababab" oninput="" style="margin-left:8px;width:110px"/>
+                  <button class="h-ex-run-btn h-ex-run-green" onclick="animateDFA('abstar',document.getElementById('dfa-input-abstar').value)" style="margin-left:4px">▶ Custom</button>
+                  <span class="h-ex-anim-status" id="anim-status-sd-3-abstar">Watch the token move state-to-state</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-ex-body" id="hex-3-evena" style="display:none">
+              <div class="h-ex-desc">
+                <b style="color:var(--green-bright)">L = {w∈{a,b}* | #a(w) is even}</b><br>
+                The simplest non-trivial regular language: a 2-state parity DFA. State q_even (accept) flips to q_odd on each 'a'; 'b' has no effect. Myhill-Nerode index = 2 — only two equivalence classes: strings with an even or odd number of a's.
+              </div>
+              <div class="h-ex-diagram-wrap">
+                <div class="h-ex-diagram-label">DFA for even #a's — parity machine</div>
+                <svg class="state-diagram" id="sd-3-evena" viewBox="0 0 520 160" xmlns="http://www.w3.org/2000/svg">
+                  <circle class="sd-state sd-s3-reg" cx="160" cy="80" r="30" id="dfa-q0-ea"/>
+                  <circle class="sd-accept-ring-green" cx="160" cy="80" r="24"/>
+                  <text class="sd-label" x="160" y="75">q_even</text>
+                  <text class="sd-sublabel" x="160" y="89">acc</text>
+
+                  <circle class="sd-state sd-s3-reg" cx="340" cy="80" r="30" id="dfa-q1-ea"/>
+                  <text class="sd-label" x="340" y="75">q_odd</text>
+                  <text class="sd-sublabel" x="340" y="89">rej</text>
+
+                  <!-- a transitions (flip) -->
+                  <path class="sd-arrow sd-arrow-green" d="M 190,66 L 310,66" marker-end="url(#arr3b)"/>
+                  <text class="sd-edge-label" x="246" y="58">a</text>
+                  <path class="sd-arrow sd-arrow-green" d="M 312,94 L 190,94" marker-end="url(#arr3b)"/>
+                  <text class="sd-edge-label" x="246" y="108">a</text>
+                  <!-- b self-loops -->
+                  <path class="sd-arrow sd-arrow-green" d="M 136,56 Q 120,28 144,56" marker-end="url(#arr3b)"/>
+                  <text class="sd-edge-label" x="108" y="36">b</text>
+                  <path class="sd-arrow sd-arrow-green" d="M 356,56 Q 370,28 364,56" marker-end="url(#arr3b)"/>
+                  <text class="sd-edge-label" x="366" y="36">b</text>
+
+                  <!-- Start arrow -->
+                  <path class="sd-arrow sd-arrow-green" d="M 108,80 L 130,80" marker-end="url(#arr3b)"/>
+
+                  <circle class="sd-trace-dot sd-trace-green" id="trace-dot-evena" cx="160" cy="80" r="8" style="opacity:0"/>
+
+                  <defs>
+                    <marker id="arr3b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L8,3 z" fill="var(--green-bright)"/>
+                    </marker>
+                  </defs>
+                </svg>
+                <div class="h-ex-animate-btn-row">
+                  <button class="h-ex-run-btn h-ex-run-green" onclick="animateDFA('evena','aabba')">▶ Trace "aabba"</button>
+                  <input class="h-ex-input" id="dfa-input-evena" placeholder="Type a string…" value="aabba" style="margin-left:8px;width:110px"/>
+                  <button class="h-ex-run-btn h-ex-run-green" onclick="animateDFA('evena',document.getElementById('dfa-input-evena').value)" style="margin-left:4px">▶ Custom</button>
+                  <span class="h-ex-anim-status" id="anim-status-sd-3-evena">Each 'a' flips parity; 'b' is ignored</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="h-ex-body" id="hex-3-endab" style="display:none">
+              <div class="h-ex-desc">
+                <b style="color:var(--green-bright)">L = (a|b)*ab</b> — strings ending with "ab"<br>
+                A 3-state DFA that tracks whether the last 0, 1, or 2 characters form a prefix of "ab". State q₂ accepts. 
+                This suffix-detection pattern is the backbone of many lexer rules and grep patterns. Myhill-Nerode index = 3.
+              </div>
+              <div class="h-ex-diagram-wrap">
+                <div class="h-ex-diagram-label">DFA for (a|b)*ab — 3 states, suffix tracking</div>
+                <svg class="state-diagram" id="sd-3-endab" viewBox="0 0 520 155" xmlns="http://www.w3.org/2000/svg">
+                  <circle class="sd-state sd-s3-reg" cx="100" cy="80" r="28" id="dfa-q0-eab"/>
+                  <text class="sd-label" x="100" y="75">q₀</text>
+                  <text class="sd-sublabel" x="100" y="89">start</text>
+
+                  <circle class="sd-state sd-s3-reg" cx="270" cy="80" r="28" id="dfa-q1-eab"/>
+                  <text class="sd-label" x="270" y="75">q₁</text>
+                  <text class="sd-sublabel" x="270" y="89">saw a</text>
+
+                  <circle class="sd-state sd-s3-reg" cx="440" cy="80" r="28" id="dfa-q2-eab"/>
+                  <circle class="sd-accept-ring-green" cx="440" cy="80" r="22"/>
+                  <text class="sd-label" x="440" y="75">q₂</text>
+                  <text class="sd-sublabel" x="440" y="89">saw ab</text>
+
+                  <!-- q0--a-->q1 -->
+                  <path class="sd-arrow sd-arrow-green" d="M 128,68 L 242,68" marker-end="url(#arr3c)"/>
+                  <text class="sd-edge-label" x="182" y="60">a</text>
+                  <!-- q1--b-->q2 -->
+                  <path class="sd-arrow sd-arrow-green" d="M 298,68 L 412,68" marker-end="url(#arr3c)"/>
+                  <text class="sd-edge-label" x="352" y="60">b</text>
+                  <!-- q1--a-->q1 (self-loop) -->
+                  <path class="sd-arrow sd-arrow-green" d="M 256,52 Q 270,26 284,52" marker-end="url(#arr3c)"/>
+                  <text class="sd-edge-label" x="258" y="30">a</text>
+                  <!-- q2--a-->q1 -->
+                  <path class="sd-arrow sd-arrow-green" d="M 414,94 L 298,94" marker-end="url(#arr3c)"/>
+                  <text class="sd-edge-label" x="352" y="108">a</text>
+                  <!-- q2--b-->q0 -->
+                  <path class="sd-arrow" d="M 440,108 Q 440,140 100,108" marker-end="url(#arr3c)"/>
+                  <text class="sd-edge-label" x="270" y="148">b</text>
+                  <!-- q0--b-->q0 (self-loop) -->
+                  <path class="sd-arrow sd-arrow-green" d="M 80,56 Q 60,26 96,56" marker-end="url(#arr3c)"/>
+                  <text class="sd-edge-label" x="56" y="30">b</text>
+                  <!-- Start -->
+                  <path class="sd-arrow sd-arrow-green" d="M 56,80 L 72,80" marker-end="url(#arr3c)"/>
+
+                  <circle class="sd-trace-dot sd-trace-green" id="trace-dot-endab" cx="100" cy="80" r="8" style="opacity:0"/>
+
+                  <defs>
+                    <marker id="arr3c" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                      <path d="M0,0 L0,6 L8,3 z" fill="var(--green-bright)"/>
+                    </marker>
+                  </defs>
+                </svg>
+                <div class="h-ex-animate-btn-row">
+                  <button class="h-ex-run-btn h-ex-run-green" onclick="animateDFA('endab','baab')">▶ Trace "baab"</button>
+                  <input class="h-ex-input" id="dfa-input-endab" placeholder="Type a string…" value="baab" style="margin-left:8px;width:110px"/>
+                  <button class="h-ex-run-btn h-ex-run-green" onclick="animateDFA('endab',document.getElementById('dfa-input-endab').value)" style="margin-left:4px">▶ Custom</button>
+                  <span class="h-ex-anim-status" id="anim-status-sd-3-endab">Token tracks the last 2 characters at all times</span>
+                </div>
+              </div>
+            </div>
+          </div><!-- end h-examples-section -->
+      </div><!-- end venn-ex-3 -->
+
+    </div><!-- end venn-examples-panel -->
+
+    <!-- ============================================================
+         HIERARCHY ACCORDION — collapsible
+         ============================================================ -->
+    <details class="hierarchy-collapsible" id="hierarchyDetails">
+      <summary>
+        <span class="hc-label">Nested Grammar Structure &amp; Formal Details</span>
+        <span class="hc-sub">Production rules, try-it bars, formal characterizations →</span>
+      </summary>
+      <div class="hc-body">
+        <div class="section-label">Nested Hierarchy (outermost = most expressive)</div>
+
+    <div class="hierarchy-container" id="hierarchyContainer">
+
+      <!-- ===== TYPE 0 ===== -->
+      <div class="h-layer h-layer-0" id="layer-0">
+        <div class="h-layer-header" onclick="toggleLayer(0,event)">
+          <span class="h-type-badge badge-0">TYPE-0</span>
+          <div class="h-title-group">
+            <div class="h-title">Recursively Enumerable</div>
+            <div class="h-subtitle">Unrestricted Grammar · Turing Machine · Semi-decidable</div>
+          </div>
+          <span class="h-machine-badge hm-0" onclick="event.stopPropagation();toggleLayerTryIt(0,event)">TM · ∞ tape · <span class="hm-try">Try it ↓</span></span>
+          <span class="h-chevron">▼</span>
+        </div>
+        <!-- Inline try-it bar -->
+        <div class="h-tryit-bar" id="tryit-0">
+          <span class="tryit-label">Input:</span>
+          <input class="tryit-input" id="tryit-input-0" placeholder="e.g. halt" value="halt" oninput="runLayerTest(0)" onkeydown="if(event.key==='Enter')runLayerTest(0)">
+          <button class="tryit-btn" onclick="runLayerTest(0)">▶ Test</button>
+          <div class="tryit-result" id="tryit-result-0"></div>
+          <button class="tryit-goto btn btn-ghost btn-sm" onclick="goTesterLang(0,document.getElementById('tryit-input-0').value)">Open in Tester →</button>
+        </div>
+        <!-- Detail: hidden until expanded -->
+        <div class="h-layer-body">
+          <div class="h-body-grid">
+            <div class="h-info-card">
+              <h4>Formal Definition</h4>
+              <p>Grammar G=(V,Σ,R,S) where R⊆(V∪Σ)⁺×(V∪Σ)*. Productions α→β with no restrictions on form. LHS must be non-empty.</p>
+            </div>
+            <div class="h-info-card">
+              <h4>Recognizer</h4>
+              <p>Turing Machine M=(Q,Σ,Γ,δ,q₀,q_acc,q_rej). Infinite R/W tape, δ:Q×Γ→Q×Γ×{L,R}. May loop forever on rejection.</p>
+            </div>
+            <div class="h-info-card">
+              <h4>Closure Properties</h4>
+              <p>Closed under: union, concatenation, Kleene*, intersection. NOT closed under complement — co-RE ≠ RE. Semi-decidable only.</p>
+            </div>
+            <div class="h-info-card">
+              <h4>Decidability</h4>
+              <p>Membership is semi-decidable: TM accepts if w∈L, but may loop if w∉L. Complement is NOT semi-decidable in general.</p>
+            </div>
+          </div>
+          <div class="formal-box">
+<b>Production form:</b>  α → β,  α∈(V∪Σ)⁺,  β∈(V∪Σ)*
+<b>TM transition:</b>   δ: Q × Γ → Q × Γ × {L,R}
+<b>Key theorem:</b>     Rice's theorem — no non-trivial semantic property is decidable
+<b>Undecidable:</b>     Halting problem, PCP, TM-acceptance, TM-equivalence
+          </div>
+          <div style="font-size:11px;color:var(--cream-mute);margin-bottom:8px;">Canonical examples:</div>
+          <div class="chips-row">
+            <span class="chip chip-0">Halting problem L_halt</span>
+            <span class="chip chip-0">Universal TM language</span>
+            <span class="chip chip-0">Post Correspondence</span>
+            <span class="chip chip-0">TM-equivalence</span>
+          </div>
+
+
+        </div>
+
+        <!-- ===== TYPE 1 — always visible inside TYPE 0 ===== -->
+        <div class="h-nest">
+          <div class="h-layer h-layer-1" id="layer-1">
+            <div class="h-layer-header" onclick="toggleLayer(1,event)">
+              <span class="h-type-badge badge-1">TYPE-1</span>
+              <div class="h-title-group">
+                <div class="h-title">Context-Sensitive</div>
+                <div class="h-subtitle">CSG · Linear Bounded Automaton · PSPACE-complete membership</div>
+              </div>
+              <span class="h-machine-badge hm-1" onclick="event.stopPropagation();toggleLayerTryIt(1,event)">LBA · O(n) tape · <span class="hm-try">Try it ↓</span></span>
+              <span class="h-chevron">▼</span>
+            </div>
+            <!-- Inline try-it bar -->
+            <div class="h-tryit-bar" id="tryit-1">
+              <span class="tryit-label">L = aⁿbⁿcⁿ &nbsp;</span>
+              <input class="tryit-input" id="tryit-input-1" placeholder="e.g. aabbcc" value="aabbcc" oninput="runLayerTest(1)" onkeydown="if(event.key==='Enter')runLayerTest(1)">
+              <button class="tryit-btn" onclick="runLayerTest(1)">▶ Test</button>
+              <div class="tryit-result" id="tryit-result-1"></div>
+              <button class="tryit-goto btn btn-ghost btn-sm" onclick="goTesterLang(1,document.getElementById('tryit-input-1').value)">Open in Tester →</button>
+            </div>
+            <!-- Detail: hidden until expanded -->
+            <div class="h-layer-body">
+              <div class="h-body-grid">
+                <div class="h-info-card">
+                  <h4>Formal Definition</h4>
+                  <p>Productions αAβ→αγβ where A∈V, α,β∈(V∪Σ)*, γ∈(V∪Σ)⁺. Strings can only grow: |LHS|≤|RHS|. Monotone grammar.</p>
+                </div>
+                <div class="h-info-card">
+                  <h4>Recognizer</h4>
+                  <p>Linear Bounded Automaton (LBA): TM restricted to tape of length c·|w|. Space-bounded, always halts. Membership is decidable.</p>
+                </div>
+                <div class="h-info-card">
+                  <h4>Closure Properties</h4>
+                  <p>Closed under: union, concatenation, Kleene*, intersection, complement (PSPACE=coPSPACE). Robust closure — decidable by LBA.</p>
+                </div>
+                <div class="h-info-card">
+                  <h4>Complexity</h4>
+                  <p>Membership is PSPACE-complete. LBA computation space O(n). Emptiness is undecidable (LBA halting problem).</p>
+                </div>
+              </div>
+              <div class="formal-box">
+<b>Production form:</b>  αAβ → αγβ,  |αAβ| ≤ |αγβ|
+<b>LBA:</b>             TM with tape bounded by c·|w|  (c≥1 constant)
+<b>Space:</b>           O(n) — linear in input length
+<b>Membership:</b>      Decidable, PSPACE-complete
+              </div>
+              <div class="chips-row">
+                <span class="chip chip-1" onclick="goTesterLang(1,'aabbcc')">L = aⁿbⁿcⁿ</span>
+                <span class="chip chip-1" onclick="goTesterLang('1b','aabbaabb')">L = {ww | w∈{a,b}*}</span>
+                <span class="chip chip-1">Chess position reachability</span>
+                <span class="chip chip-1">Natural language syntax</span>
+              </div>
+
+
+            </div>
+
+            <!-- ===== TYPE 2 — always visible inside TYPE 1 ===== -->
+            <div class="h-nest">
+              <div class="h-layer h-layer-2" id="layer-2">
+                <div class="h-layer-header" onclick="toggleLayer(2,event)">
+                  <span class="h-type-badge badge-2">TYPE-2</span>
+                  <div class="h-title-group">
+                    <div class="h-title">Context-Free</div>
+                    <div class="h-subtitle">CFG · Pushdown Automaton · CYK O(n³) membership</div>
+                  </div>
+                  <span class="h-machine-badge hm-2" onclick="event.stopPropagation();toggleLayerTryIt(2,event)">NPDA · stack · O(n³) · <span class="hm-try">Try it ↓</span></span>
+                  <span class="h-chevron">▼</span>
+                </div>
+                <!-- Inline try-it bar -->
+                <div class="h-tryit-bar" id="tryit-2">
+                  <span class="tryit-label">L = aⁿbⁿ &nbsp;</span>
+                  <input class="tryit-input" id="tryit-input-2" placeholder="e.g. aaabbb" value="aaabbb" oninput="runLayerTest(2)" onkeydown="if(event.key==='Enter')runLayerTest(2)">
+                  <button class="tryit-btn" onclick="runLayerTest(2)">▶ Test</button>
+                  <div class="tryit-result" id="tryit-result-2"></div>
+                  <button class="tryit-goto btn btn-ghost btn-sm" onclick="goTesterLang(2,document.getElementById('tryit-input-2').value)">Open in Tester →</button>
+                </div>
+                <!-- Detail: hidden until expanded -->
+                <div class="h-layer-body">
+                  <div class="h-body-grid">
+                    <div class="h-info-card">
+                      <h4>Formal Definition</h4>
+                      <p>Productions A→γ where A∈V (single non-terminal LHS), γ∈(V∪Σ)*. Context of A is irrelevant — can always rewrite A regardless of surroundings.</p>
+                    </div>
+                    <div class="h-info-card">
+                      <h4>Recognizer</h4>
+                      <p>Non-deterministic Pushdown Automaton (NPDA) with stack. DPDA is strictly weaker than NPDA for CFLs. Stack provides O(n) auxiliary memory.</p>
+                    </div>
+                    <div class="h-info-card">
+                      <h4>Closure Properties</h4>
+                      <p>Closed under: union, concatenation, Kleene*, homomorphism, reversal. NOT closed under: intersection, complement. Intersection with regular is CFL.</p>
+                    </div>
+                    <div class="h-info-card">
+                      <h4>Pumping Lemma</h4>
+                      <p>∀L CFL, ∃p: ∀w∈L with |w|≥p, w=uvxyz, |vy|≥1, |vxy|≤p, ∀i≥0: uvⁱxyⁱz∈L. Proves non-CFL-ness.</p>
+                    </div>
+                  </div>
+                  <div class="formal-box">
+<b>Production:</b>  A → γ,  A∈V,  γ∈(V∪Σ)*
+<b>CNF:</b>         A → BC | a  (Chomsky Normal Form — enables CYK)
+<b>GNF:</b>         A → aα       (Greibach Normal Form)
+<b>CYK:</b>         O(n³) dynamic programming membership algorithm
+                  </div>
+                  <div class="chips-row">
+                    <span class="chip chip-2" onclick="goTesterLang(2,'aabb')">L = aⁿbⁿ</span>
+                    <span class="chip chip-2" onclick="goTesterLang('2b','(()())')">Balanced parentheses</span>
+                    <span class="chip chip-2">Arithmetic expressions</span>
+                    <span class="chip chip-2">Most PL grammars (BNF)</span>
+                  </div>
+
+                  <!-- ── EXAMPLES WITH STATE DIAGRAMS ── -->
+
+
+                </div>
+
+                <!-- ===== TYPE 3 — always visible inside TYPE 2 ===== -->
+                <div class="h-nest">
+                  <div class="h-layer h-layer-3" id="layer-3">
+                    <div class="h-layer-header" onclick="toggleLayer(3,event)">
+                      <span class="h-type-badge badge-3">TYPE-3</span>
+                      <div class="h-title-group">
+                        <div class="h-title">Regular</div>
+                        <div class="h-subtitle">Regular Grammar · DFA / NFA · Regular Expressions · O(n)</div>
+                      </div>
+                      <span class="h-machine-badge hm-3" onclick="event.stopPropagation();toggleLayerTryIt(3,event)">DFA · 3 states · O(n) · <span class="hm-try">Try it ↓</span></span>
+                      <span class="h-chevron">▼</span>
+                    </div>
+                    <!-- Inline try-it bar -->
+                    <div class="h-tryit-bar" id="tryit-3">
+                      <span class="tryit-label">L = (ab)* &nbsp;</span>
+                      <input class="tryit-input" id="tryit-input-3" placeholder="e.g. abab" value="abab" oninput="runLayerTest(3)" onkeydown="if(event.key==='Enter')runLayerTest(3)">
+                      <button class="tryit-btn" onclick="runLayerTest(3)">▶ Test</button>
+                      <div class="tryit-result" id="tryit-result-3"></div>
+                      <button class="tryit-goto btn btn-ghost btn-sm" onclick="goTesterLang(3,document.getElementById('tryit-input-3').value)">Open in Tester →</button>
+                    </div>
+                    <!-- Detail: hidden until expanded -->
+                    <div class="h-layer-body">
+                      <div class="h-body-grid">
+                        <div class="h-info-card">
+                          <h4>Formal Definition</h4>
+                          <p>Right-linear: A→aB | a | ε. Left-linear: A→Ba | a | ε. At most one non-terminal in RHS, always at one end.</p>
+                        </div>
+                        <div class="h-info-card">
+                          <h4>Recognizer</h4>
+                          <p>DFA M=(Q,Σ,δ,q₀,F). δ:Q×Σ→Q is total. NFA equivalent by subset construction. Minimal DFA unique (Hopcroft O(n log n)).</p>
+                        </div>
+                        <div class="h-info-card">
+                          <h4>Closure Properties</h4>
+                          <p>Closed under ALL Boolean ops: ∪, ∩, complement, concatenation, Kleene*, reversal, homomorphism, quotient. Boolean algebra of regular langs.</p>
+                        </div>
+                        <div class="h-info-card">
+                          <h4>Pumping Lemma</h4>
+                          <p>∀L regular, ∃p: ∀w∈L with |w|≥p, w=xyz, |xy|≤p, |y|≥1, ∀i≥0: xyⁱz∈L. Myhill-Nerode gives iff characterization.</p>
+                        </div>
+                      </div>
+                      <div class="formal-box">
+<b>Right-linear:</b>  A → aB | a  (A,B∈V, a∈Σ)
+<b>DFA:</b>           M = (Q, Σ, δ, q₀, F),  δ: Q×Σ → Q
+<b>Kleene's thm:</b>  REG = languages described by regular expressions
+<b>Myhill-Nerode:</b> L regular ⟺ index(~_L) finite (gives minimal DFA)
+                      </div>
+                      <div class="chips-row">
+                        <span class="chip chip-3" onclick="goTesterLang(3,'abababab')">L = (ab)*</span>
+                        <span class="chip chip-3" onclick="goTesterLang('3b','aabb')">Even # of a's</span>
+                        <span class="chip chip-3">Identifiers: [a-z][a-z0-9]*</span>
+                        <span class="chip chip-3">Email patterns (simplified)</span>
+                      </div>
+
+                      <!-- ── EXAMPLES WITH STATE DIAGRAMS ── -->
+
+
+                    </div><!-- end layer-3 -->
+                </div><!-- end h-nest for type 3 -->
+
+              </div><!-- end layer-2 -->
+            </div><!-- end h-nest for type 2 -->
+
+          </div><!-- end layer-1 -->
+        </div><!-- end h-nest for type 1 -->
+
+      </div><!-- end layer-0 -->
+
+    </div><!-- hierarchy-container -->
+      </div><!-- hc-body -->
+    </details><!-- hierarchy-collapsible -->
+  </div>
+</div>
+
+<!-- ================================================================
+     PAGE 3: GRAMMAR SANDBOX
+     ================================================================ -->
+<div id="page-sandbox" class="page">
+  <div class="page-inner fade-in">
+    <div class="page-title">Grammar Sandbox</div>
+    <div class="page-sub">Enter production rules (one per line, format: <span class="mono">LHS → RHS</span>). The classifier analyzes your grammar and assigns it to the correct Chomsky type with formal justification and derivation trace.</div>
+
+    <div class="sandbox-split">
+      <div>
+        <div class="glass panel">
+          <div class="panel-title">Input Grammar</div>
+          <div style="font-size:10px;color:var(--cream-mute);margin-bottom:9px;font-family:var(--font-mono);">Use → for productions, | for alternatives. # for comments.</div>
+          <textarea id="grammarInput" placeholder="S → aSb | ε&#10;&#10;# Try:&#10;# Regular:    S → aS | b&#10;# CFG:        S → aSb | ε&#10;# CSL:        aB → ab&#10;"></textarea>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" onclick="classifyGrammar()">⊢ Classify</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadGEx('regular')">Regular</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadGEx('cfg')">CFG</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadGEx('csl')">CSL</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadGEx('re')">Unrestricted</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="glass panel">
+          <div class="panel-title">Classification Result</div>
+          <div id="sandboxResult" class="result-display result-unknown">Enter a grammar and click Classify...</div>
+          <div id="sandboxAnalysis" style="margin-top:12px;font-family:var(--font-mono);font-size:11px;line-height:1.9;color:var(--cream-mute);"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass panel">
+      <div class="panel-title">Derivation Trace</div>
+      <div id="sandboxTree" style="font-family:var(--font-mono);font-size:11px;line-height:2.1;color:var(--cream-mute);">
+        Classify a grammar to see derivation steps here...
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================================================
+     PAGE 6: COMPARE
+     ================================================================ -->
+<div id="page-compare" class="page">
+  <div class="page-inner fade-in">
+    <div class="page-title">Side-by-Side Comparison</div>
+    <div class="page-sub">Every formal dimension compared across all four Chomsky types. Use this as a reference sheet for your formal languages course.</div>
+
+    <div class="compare-grid">
+      <div class="cmp-col cmp-0">
+        <div class="cmp-head">Type-0 · RE</div>
+        <div class="cmp-row"><div class="cmp-row-label">Grammar</div>α→β, no restrictions</div>
+        <div class="cmp-row"><div class="cmp-row-label">Machine</div>Turing Machine (∞ tape)</div>
+        <div class="cmp-row"><div class="cmp-row-label">Memory</div>Unlimited</div>
+        <div class="cmp-row"><div class="cmp-row-label">Decidable?</div>Semi-decidable only</div>
+        <div class="cmp-row"><div class="cmp-row-label">Complexity</div>RE-complete / Σ₁⁰</div>
+        <div class="cmp-row"><div class="cmp-row-label">∩ Closed?</div>Yes</div>
+        <div class="cmp-row"><div class="cmp-row-label">∪ Closed?</div>Yes</div>
+        <div class="cmp-row"><div class="cmp-row-label">¬ Closed?</div>No (co-RE ≠ RE)</div>
+        <div class="cmp-row"><div class="cmp-row-label">Pumping Lemma</div>None (undecidable)</div>
+        <div class="cmp-row"><div class="cmp-row-label">Key Example</div>L_halt, PCP, ∅ emptiness</div>
+      </div>
+      <div class="cmp-col cmp-1">
+        <div class="cmp-head">Type-1 · CSL</div>
+        <div class="cmp-row"><div class="cmp-row-label">Grammar</div>αAβ→αγβ (monotone)</div>
+        <div class="cmp-row"><div class="cmp-row-label">Machine</div>LBA (tape = c·|w|)</div>
+        <div class="cmp-row"><div class="cmp-row-label">Memory</div>O(n) bounded</div>
+        <div class="cmp-row"><div class="cmp-row-label">Decidable?</div>Yes (LBA halts)</div>
+        <div class="cmp-row"><div class="cmp-row-label">Complexity</div>PSPACE-complete</div>
+        <div class="cmp-row"><div class="cmp-row-label">∩ Closed?</div>Yes</div>
+        <div class="cmp-row"><div class="cmp-row-label">∪ Closed?</div>Yes</div>
+        <div class="cmp-row"><div class="cmp-row-label">¬ Closed?</div>Yes (PSPACE=coPSP)</div>
+        <div class="cmp-row"><div class="cmp-row-label">Pumping Lemma</div>No classical form</div>
+        <div class="cmp-row"><div class="cmp-row-label">Key Example</div>aⁿbⁿcⁿ, ww, {aⁿ|n prime}</div>
+      </div>
+      <div class="cmp-col cmp-2">
+        <div class="cmp-head">Type-2 · CFL</div>
+        <div class="cmp-row"><div class="cmp-row-label">Grammar</div>A→γ (single NT on LHS)</div>
+        <div class="cmp-row"><div class="cmp-row-label">Machine</div>NPDA (stack)</div>
+        <div class="cmp-row"><div class="cmp-row-label">Memory</div>O(n) stack</div>
+        <div class="cmp-row"><div class="cmp-row-label">Decidable?</div>Yes — CYK O(n³)</div>
+        <div class="cmp-row"><div class="cmp-row-label">Complexity</div>P (DPDA), O(n³) gen.</div>
+        <div class="cmp-row"><div class="cmp-row-label">∩ Closed?</div>No (∩ reg = CFL)</div>
+        <div class="cmp-row"><div class="cmp-row-label">∪ Closed?</div>Yes</div>
+        <div class="cmp-row"><div class="cmp-row-label">¬ Closed?</div>No</div>
+        <div class="cmp-row"><div class="cmp-row-label">Pumping Lemma</div>uvxyz form, |vy|≥1</div>
+        <div class="cmp-row"><div class="cmp-row-label">Key Example</div>aⁿbⁿ, (Σ*, balanced {}</div>
+      </div>
+      <div class="cmp-col cmp-3">
+        <div class="cmp-head">Type-3 · Regular</div>
+        <div class="cmp-row"><div class="cmp-row-label">Grammar</div>A→aB | a (right-linear)</div>
+        <div class="cmp-row"><div class="cmp-row-label">Machine</div>DFA / NFA</div>
+        <div class="cmp-row"><div class="cmp-row-label">Memory</div>O(1) — finite states</div>
+        <div class="cmp-row"><div class="cmp-row-label">Decidable?</div>Yes — O(n) DFA</div>
+        <div class="cmp-row"><div class="cmp-row-label">Complexity</div>Linear time O(n)</div>
+        <div class="cmp-row"><div class="cmp-row-label">∩ Closed?</div>Yes</div>
+        <div class="cmp-row"><div class="cmp-row-label">∪ Closed?</div>Yes</div>
+        <div class="cmp-row"><div class="cmp-row-label">¬ Closed?</div>Yes (Boolean complete)</div>
+        <div class="cmp-row"><div class="cmp-row-label">Pumping Lemma</div>xyz form, |y|≥1,|xy|≤p</div>
+        <div class="cmp-row"><div class="cmp-row-label">Key Example</div>(ab)*, a*b*, identifiers</div>
+      </div>
+    </div>
+
+    <div class="inclusion-chain">
+      <div style="margin-bottom:6px;font-size:10px;letter-spacing:0.1em;color:var(--cream-mute);">STRICT PROPER INCLUSIONS</div>
+      <span class="hi3">REG</span>  ⊊  <span class="hi2">CFL</span>  ⊊  <span class="hi1">CSL</span>  ⊊  <span class="hi0">RE</span>  ⊊  All Languages<br>
+      <span style="font-size:11px;color:var(--cream-mute);">Type-3 · Type-2 · Type-1 · Type-0 · Undecidable outside RE</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     PAGE 7: QUIZ
+     ================================================================ -->
+<div id="page-quiz" class="page">
+  <div class="page-inner fade-in">
+    <div class="page-title">Challenge Mode</div>
+    <div class="page-sub">Test your mastery of formal language theory. Questions cover grammar classification, pumping lemmas, closure properties, and computability.</div>
+    <div class="quiz-wrap">
+      <div class="glass quiz-card">
+        <div class="quiz-meta">
+          <div class="quiz-counter">Q <span id="qNum">1</span> / <span id="qTotal">10</span></div>
+          <div class="quiz-score">Score: <span id="qScore">0</span></div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:10%"></div></div>
+        <div class="quiz-q-text" id="quizQ"></div>
+        <div class="quiz-grammar-box" id="quizGrammar"></div>
+        <div class="quiz-task" id="quizTask"></div>
+        <div class="quiz-options" id="quizOpts"></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px;">
+          <button class="hint-toggle" onclick="toggleHint()">↓ Hint</button>
+        </div>
+        <div class="hint-text" id="hintText"></div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <div class="quiz-nav"><button class="btn btn-primary" id="nextBtn" style="display:none" onclick="nextQ()">Next →</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     JAVASCRIPT
+     ================================================================ -->
+
+<!-- ================================================================
+     PAGE 8: LANGUAGE IDENTIFIER
+     ================================================================ -->
+<div id="page-identify" class="page">
+  <div class="page-inner fade-in">
+    <div class="page-title">Language Identifier</div>
+    <div class="page-sub">Describe a language using notation like regular expressions, production rules, or mathematical patterns (e.g. <span class="mono">a*b*</span>, <span class="mono">aⁿbⁿ</span>, <span class="mono">S → aSb | ε</span>). The tool classifies it into the Chomsky hierarchy and explains why — including edge cases and exceptions.</div>
+
+    <!-- ── Keyboard + Input panel ──────────────────────────── -->
+    <div class="id-top-grid">
+
+      <!-- LEFT: Soft keyboard -->
+      <div class="glass id-keyboard-panel">
+        <div class="panel-title">Virtual Keyboard</div>
+        <div class="id-kb-hint">Click keys to build your expression — or type directly on the right.</div>
+
+        <div class="id-kb-section-label">Letters &amp; Digits</div>
+        <div class="id-kb-row">
+          <button class="id-key" onclick="idInsert('a')">a</button>
+          <button class="id-key" onclick="idInsert('b')">b</button>
+          <button class="id-key" onclick="idInsert('c')">c</button>
+          <button class="id-key" onclick="idInsert('d')">d</button>
+          <button class="id-key" onclick="idInsert('w')">w</button>
+          <button class="id-key" onclick="idInsert('S')">S</button>
+          <button class="id-key" onclick="idInsert('A')">A</button>
+          <button class="id-key" onclick="idInsert('B')">B</button>
+          <button class="id-key id-key-num" onclick="idInsert('n')">n</button>
+          <button class="id-key id-key-num" onclick="idInsert('m')">m</button>
+          <button class="id-key id-key-num" onclick="idInsert('0')">0</button>
+          <button class="id-key id-key-num" onclick="idInsert('1')">1</button>
+        </div>
+
+        <div class="id-kb-section-label">Regex Operators</div>
+        <div class="id-kb-row">
+          <button class="id-key id-key-op" onclick="idInsert('*')" title="Kleene star">*</button>
+          <button class="id-key id-key-op" onclick="idInsert('+')" title="One or more">+</button>
+          <button class="id-key id-key-op" onclick="idInsert('?')" title="Zero or one">?</button>
+          <button class="id-key id-key-op" onclick="idInsert('|')" title="Alternation">|</button>
+          <button class="id-key id-key-op" onclick="idInsert('(')" title="Open group">(</button>
+          <button class="id-key id-key-op" onclick="idInsert(')')" title="Close group">)</button>
+          <button class="id-key id-key-op" onclick="idInsert('[')">[ ]</button>
+          <button class="id-key id-key-op" onclick="idInsert('^')" title="Within bracket: negation / start">^</button>
+          <button class="id-key id-key-op" onclick="idInsert('.')" title="Any symbol">.</button>
+          <button class="id-key id-key-op" onclick="idInsert('{n}')" title="Exactly n">{n}</button>
+          <button class="id-key id-key-op" onclick="idInsert('{n,m}')" title="Between n and m">{n,m}</button>
+        </div>
+
+        <div class="id-kb-section-label">Math / Formal Notation</div>
+        <div class="id-kb-row">
+          <button class="id-key id-key-sym" onclick="idInsert('ⁿ')" title="Superscript n">ⁿ</button>
+          <button class="id-key id-key-sym" onclick="idInsert('ᵐ')" title="Superscript m">ᵐ</button>
+          <button class="id-key id-key-sym" onclick="idInsert('ε')" title="Empty string">ε</button>
+          <button class="id-key id-key-sym" onclick="idInsert('∅')" title="Empty language">∅</button>
+          <button class="id-key id-key-sym" onclick="idInsert('Σ')" title="Alphabet">Σ</button>
+          <button class="id-key id-key-sym" onclick="idInsert('≥')" title="Greater or equal">≥</button>
+          <button class="id-key id-key-sym" onclick="idInsert('→')" title="Arrow (production)">→</button>
+          <button class="id-key id-key-sym" onclick="idInsert('∈')" title="Element of">∈</button>
+          <button class="id-key id-key-sym" onclick="idInsert('∪')" title="Union">∪</button>
+          <button class="id-key id-key-sym" onclick="idInsert('∩')" title="Intersection">∩</button>
+          <button class="id-key id-key-sym" onclick="idInsert('*')" title="Kleene closure">Σ*</button>
+        </div>
+
+        <div class="id-kb-section-label">Control</div>
+        <div class="id-kb-row">
+          <button class="id-key id-key-ctrl" onclick="idBackspace()">⌫ Del</button>
+          <button class="id-key id-key-ctrl" onclick="idClearInput()">✕ Clear</button>
+          <button class="id-key id-key-ctrl" onclick="idInsert(' ')">⎵ Space</button>
+        </div>
+
+        <!-- Quick examples -->
+        <div class="id-kb-section-label" style="margin-top:14px">Quick Load Examples</div>
+        <div class="id-example-chips">
+          <button class="id-ex-chip id-ex-3" onclick="idLoadEx('a*b*')">a*b*</button>
+          <button class="id-ex-chip id-ex-3" onclick="idLoadEx('(ab)*')"> (ab)*</button>
+          <button class="id-ex-chip id-ex-3" onclick="idLoadEx('[a-z][a-z0-9]*')">[a-z][a-z0-9]*</button>
+          <button class="id-ex-chip id-ex-2" onclick="idLoadEx('aⁿbⁿ')">aⁿbⁿ</button>
+          <button class="id-ex-chip id-ex-2" onclick="idLoadEx('balanced parens')">Balanced ()</button>
+          <button class="id-ex-chip id-ex-2" onclick="idLoadEx('S → aSb | ε')">S → aSb | ε</button>
+          <button class="id-ex-chip id-ex-1" onclick="idLoadEx('aⁿbⁿcⁿ')">aⁿbⁿcⁿ</button>
+          <button class="id-ex-chip id-ex-1" onclick="idLoadEx('ww')">Copy ww</button>
+          <button class="id-ex-chip id-ex-0" onclick="idLoadEx('halting problem')">Halting Problem</button>
+          <button class="id-ex-chip id-ex-0" onclick="idLoadEx('∅')">∅ (empty)</button>
+          <button class="id-ex-chip id-ex-3" onclick="idLoadEx('Σ*')">Σ* (all strings)</button>
+          <button class="id-ex-chip id-ex-edge" onclick="idLoadEx('aⁿ prime')">aⁿ (n prime)</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: text input + classify -->
+      <div class="id-input-col">
+        <div class="glass id-input-panel">
+          <div class="panel-title">Your Language Description</div>
+          <div class="id-input-wrap">
+            <textarea id="idInput" class="id-textarea"
+              placeholder="Type or use the keyboard →&#10;Examples:&#10;  a*b*&#10;  aⁿbⁿ&#10;  S → aSb | ε&#10;  balanced parentheses&#10;  halting problem"
+              oninput="idOnInput()" onkeydown="if(event.ctrlKey&&event.key==='Enter')identifyLanguage()"></textarea>
+            <div class="id-cursor-preview" id="idCursorPreview"></div>
+          </div>
+          <div class="id-input-footer">
+            <span class="id-input-hint">Ctrl+Enter to classify · Accepts regex, math notation, or plain English</span>
+            <span class="id-charcount" id="idCharCount">0 chars</span>
+          </div>
+          <div class="btn-row" style="margin-top:12px">
+            <button class="btn btn-primary" id="idClassifyBtn" onclick="identifyLanguage()">⊢ Identify Language</button>
+            <button class="btn btn-ghost btn-sm" onclick="idClearInput()">✕ Clear</button>
+          </div>
+          <div class="id-scan-bar" id="idScanBar"></div>
+        </div>
+
+        <!-- ── Result card (hidden until classified) ── -->
+        <div id="idResultCard" class="id-result-card glass" style="display:none">
+          <div class="id-result-header" id="idResultHeader">
+            <div class="id-result-type-badge" id="idResultBadge"></div>
+            <div class="id-result-title-group">
+              <div class="id-result-name" id="idResultName"></div>
+              <div class="id-result-machine" id="idResultMachine"></div>
+            </div>
+            <div class="id-confidence-pill" id="idConfidence"></div>
+          </div>
+
+          <!-- Result tabs -->
+          <div class="id-result-tabs">
+            <button class="id-rtab active" id="idrtab-why"      onclick="idShowTab('why',this)">Why?</button>
+            <button class="id-rtab"        id="idrtab-formal"   onclick="idShowTab('formal',this)">Formal Definition</button>
+            <button class="id-rtab"        id="idrtab-machine"  onclick="idShowTab('machine',this)">Machine</button>
+            <button class="id-rtab"        id="idrtab-edge"     onclick="idShowTab('edge',this)">Edge Cases</button>
+            <button class="id-rtab"        id="idrtab-related"  onclick="idShowTab('related',this)">Related</button>
+          </div>
+
+          <!-- Tab panels -->
+          <div id="idtab-why"     class="id-tab-panel active"><div class="id-tab-body" id="idWhyBody"></div></div>
+          <div id="idtab-formal"  class="id-tab-panel" style="display:none"><div class="id-tab-body" id="idFormalBody"></div></div>
+          <div id="idtab-machine" class="id-tab-panel" style="display:none"><div class="id-tab-body" id="idMachineBody"></div></div>
+          <div id="idtab-edge"    class="id-tab-panel" style="display:none"><div class="id-tab-body" id="idEdgeBody"></div></div>
+          <div id="idtab-related" class="id-tab-panel" style="display:none"><div class="id-tab-body" id="idRelatedBody"></div></div>
+        </div>
+
+      </div>
+    </div><!-- id-top-grid -->
+
+    <!-- ── Info strip ── -->
+    <div class="id-info-strip glass">
+      <div class="id-info-item">
+        <div class="id-info-icon hi3">REG</div>
+        <div class="id-info-text"><b>Regular (Type-3)</b> — Regex, DFA · Can be described as a*b+, (ab)*, etc. No counting of unbounded pairs.</div>
+      </div>
+      <div class="id-info-item">
+        <div class="id-info-icon hi2">CFL</div>
+        <div class="id-info-text"><b>Context-Free (Type-2)</b> — Production rules A→γ, NPDA · Balanced nesting, aⁿbⁿ. Requires a stack but no two-side matching.</div>
+      </div>
+      <div class="id-info-item">
+        <div class="id-info-icon hi1">CSL</div>
+        <div class="id-info-text"><b>Context-Sensitive (Type-3)</b> — Monotone productions, LBA · aⁿbⁿcⁿ, ww. Requires multi-symbol coordination.</div>
+      </div>
+      <div class="id-info-item">
+        <div class="id-info-icon hi0">RE</div>
+        <div class="id-info-text"><b>Recursively Enumerable (Type-0)</b> — TM · Halting problem, PCP. Semi-decidable — may loop on rejection.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+
